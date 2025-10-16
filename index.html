@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash Table Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .concept-section {
+            margin-bottom: 40px;
+        }
+
+        .concept-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .concept-section h3 {
+            color: #764ba2;
+            margin: 25px 0 15px;
+            font-size: 1.5em;
+        }
+
+        .concept-section h4 {
+            color: #667eea;
+            margin: 20px 0 10px;
+            font-size: 1.2em;
+        }
+
+        .concept-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            margin: 20px 0;
+        }
+
+        .formula-box {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            text-align: center;
+        }
+
+        .example-box {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #2196F3;
+            margin: 20px 0;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .key-points {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .key-points ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .visual-diagram {
+            text-align: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px dashed #667eea;
+        }
+
+        .code-example {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+        }
+
+        .code-example .keyword { color: #c678dd; }
+        .code-example .string { color: #98c379; }
+        .code-example .comment { color: #5c6370; }
+        .code-example .function { color: #61afef; }
+        .code-example .number { color: #d19a66; }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        button.clear {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .visualization {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+            align-items: flex-start;
+        }
+
+        .hash-process {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+        }
+
+        .hash-process h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .process-step {
+            background: white;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.5s forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .process-step.highlight {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .hash-table {
+            flex: 1.5;
+        }
+
+        .table-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .buckets {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bucket {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s;
+            min-height: 70px;
+        }
+
+        .bucket:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .bucket.animating {
+            animation: highlight 0.8s ease-in-out;
+        }
+
+        @keyframes highlight {
+            0%, 100% { background: white; }
+            50% { background: #e7f3ff; }
+        }
+
+        .bucket-index {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 50px;
+            font-size: 1.2em;
+        }
+
+        .bucket-content {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+            margin-left: 20px;
+        }
+
+        .key-value-pair {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .key-value-pair:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+
+        .empty {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        .collision-indicator {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #856404;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        strong {
+            color: #212529;
+        }
+
+        @media (max-width: 768px) {
+            .visualization {
+                flex-direction: column;
+            }
+            
+            .header, .tab-content {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Hash Table Visualization & Learning System</h1>
+            <p class="subtitle">Comprehensive guide to hash functions, collision handling, and table design</p>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('concepts')">📚 Concepts</button>
+                <button class="tab-btn" onclick="switchTab('hash-function')">🔢 Hash Functions</button>
+                <button class="tab-btn" onclick="switchTab('collisions')">⚠️ Collision Handling</button>
+                <button class="tab-btn" onclick="switchTab('table-design')">🏗️ Table Design</button>
+                <button class="tab-btn" onclick="switchTab('checkpoint')">✅ Checkpoint</button>
+                <button class="tab-btn" onclick="switchTab('exercises')">📝 Exercises</button>
+                <button class="tab-btn" onclick="switchTab('interactive')">🎮 Interactive Demo</button>
+            </div>
+        </div>
+
+        <!-- CONCEPTS TAB -->
+        <div id="concepts" class="tab-content active">
+            <div class="concept-section">
+                <h2>What is Hashing?</h2>
+                <p><strong>Hashing</strong> is the process of converting a given key into another value using a hash function.</p>
+                
+                <div class="concept-box">
+                    <h3>Hash Table (Hash Map)</h3>
+                    <p>A hash table maps keys to values using a hash function. It achieves <strong>fast operations</strong> (insertion, search, and deletion) by calculating an index for each key, ensuring efficient storage and retrieval of values.</p>
+                </div>
+
+                <div class="visual-diagram">
+                    <h3>📊 Hash Table Visualization</h3>
+                    <pre style="text-align: left; display: inline-block; margin: 20px auto;">
+    KEY_1 ──┐
+    KEY_2 ──┤
+    KEY_3 ──┤──► HASH FUNCTION ──► INDEX [0,1,2,3...] ──► VALUES
+            │
+            └──► Converts keys to array indices
+                    </pre>
+                </div>
+
+                <h3>Why Use Hash Tables?</h3>
+                <div class="comparison-table">
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Data Structure</th>
+                                <th>Search Operation</th>
+                                <th>Limitation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Array</strong></td>
+                                <td>Fast with index O(1), but slow without it O(n)</td>
+                                <td>Must know index position</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Linked List</strong></td>
+                                <td>Must traverse from head O(n)</td>
+                                <td>Sequential access only</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hash Table</strong></td>
+                                <td>Direct access via hash O(1) average</td>
+                                <td>May have collisions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="example-box">
+                    <h3>🏢 Real-Life Analogy: Library System</h3>
+                    <p><strong>Traditional Library (Linked List):</strong> Walk through every shelf to find a book.</p>
+                    <p><strong>Hash Table Library:</strong> A magical machine (hash function) instantly tells you the exact shelf number. You go directly there and grab the book!</p>
+                    <p style="margin-top: 15px; color: #28a745; font-weight: 600;">Result: Finding things is almost instant! ⚡</p>
+                </div>
+
+                <h3>Core Components of Hash Tables</h3>
+                <div class="key-points">
+                    <h4>1. Key-Value Pairs</h4>
+                    <ul>
+                        <li><strong>Key:</strong> "name" → <strong>Value:</strong> "Kimmy"</li>
+                        <li><strong>Key:</strong> "age" → <strong>Value:</strong> 32</li>
+                        <li><strong>Key:</strong> "city" → <strong>Value:</strong> "Tacloban"</li>
+                    </ul>
+
+                    <h4>2. Hash Function</h4>
+                    <ul>
+                        <li>Converts keys into integer indices (hash values)</li>
+                        <li>Must be <strong>deterministic</strong>: same key always produces same hash</li>
+                        <li>Should distribute keys uniformly across the table</li>
+                    </ul>
+
+                    <h4>3. Buckets (Storage)</h4>
+                    <ul>
+                        <li>Array slots where key-value pairs are stored</li>
+                        <li>Index determined by: <code>index = hash(key) % array_size</code></li>
+                    </ul>
+
+                    <h4>4. Retrieval Process</h4>
+                    <ul>
+                        <li>Use the same hash function with the key</li>
+                        <li>Locate the bucket using the calculated index</li>
+                        <li>Retrieve the value from that bucket</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- HASH FUNCTION TAB -->
+        <div id="hash-function" class="tab-content">
+            <div class="concept-section">
+                <h2>Hash Functions</h2>
+                <p>A <strong>hash function</strong> generates an integer (hash value) from a key. It's a mathematical function that takes an input of arbitrary size and produces a fixed-size numerical output.</p>
+
+                <div class="formula-box">
+                    <h3>Basic Hash Formula</h3>
+                    <p style="font-size: 1.3em; margin: 15px 0;">h(k) = k mod m</p>
+                    <p style="font-size: 0.9em; color: #666;">
+                        Where:<br>
+                        <strong>h(k)</strong> = hash value<br>
+                        <strong>k</strong> = key<br>
+                        <strong>m</strong> = number of buckets (table size)
+                    </p>
+                </div>
+
+                <div class="example-box">
+                    <h3>📝 Example Calculation</h3>
+                    <p><strong>Given:</strong> Key k = 27, Table size m = 10</p>
+                    <p><strong>Calculation:</strong> h(27) = 27 mod 10 = 7</p>
+                    <p><strong>Result:</strong> Store key 27 in bucket 7</p>
+                    
+                    <hr style="margin: 20px 0; border: 1px solid #ddd;">
+                    
+                    <h4>Multiple Keys Example:</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>Calculation</th>
+                                <th>Hash Value</th>
+                                <th>Bucket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>"name"</td>
+                                <td>hash("name") mod 7</td>
+                                <td>2</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td>"age"</td>
+                                <td>hash("age") mod 7</td>
+                                <td>4</td>
+                                <td>4</td>
+                            </tr>
+                            <tr>
+                                <td>"city"</td>
+                                <td>hash("city") mod 7</td>
+                                <td>3</td>
+                                <td>3</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Requirements for Good Hash Functions</h3>
+                <div class="key-points">
+                    <ul>
+                        <li><strong>Deterministic:</strong> Same key must always produce the same hash value</li>
+                        <li><strong>Uniform Distribution:</strong> Keys should be spread evenly across all buckets to minimize clustering</li>
+                        <li><strong>Fast Computation:</strong> Must be efficient to keep insertions and lookups quick</li>
+                        <li><strong>Minimize Collisions:</strong> Different keys should ideally map to different buckets</li>
+                    </ul>
+                </div>
+
+                <h3>Java Implementation Example</h3>
+                <div class="code-example">
+<span class="keyword">import</span> java.util.HashMap;
+
+<span class="keyword">public class</span> <span class="function">HashTableExample</span> {
+    <span class="keyword">public static void</span> <span class="function">main</span>(String[] args) {
+        <span class="comment">// 1. Create a HashMap</span>
+        HashMap&lt;String, Integer&gt; hashTable = <span class="keyword">new</span> HashMap&lt;&gt;();
+        
+        <span class="comment">// 2. Insert key-value pairs</span>
+        hashTable.<span class="function">put</span>(<span class="string">"apple"</span>, <span class="number">10</span>);
+        hashTable.<span class="function">put</span>(<span class="string">"banana"</span>, <span class="number">20</span>);
+        hashTable.<span class="function">put</span>(<span class="string">"grape"</span>, <span class="number">30</span>);
+        
+        <span class="comment">// 3. Retrieve values using keys</span>
+        System.out.<span class="function">println</span>(<span class="string">"apple: "</span> + hashTable.<span class="function">get</span>(<span class="string">"apple"</span>));
+        
+        <span class="comment">// 4. Check if key exists</span>
+        <span class="keyword">if</span> (hashTable.<span class="function">containsKey</span>(<span class="string">"cherry"</span>)) {
+            System.out.<span class="function">println</span>(<span class="string">"cherry: "</span> + hashTable.<span class="function">get</span>(<span class="string">"cherry"</span>));
+        } <span class="keyword">else</span> {
+            System.out.<span class="function">println</span>(<span class="string">"cherry not found!"</span>);
+        }
+        
+        <span class="comment">// 5. Remove a key-value pair</span>
+        hashTable.<span class="function">remove</span>(<span class="string">"grape"</span>);
+        
+        <span class="comment">// 6. Display entire hash table</span>
+        System.out.<span class="function">println</span>(<span class="string">"Hash table: "</span> + hashTable);
+    }
+}
+
+<span class="comment">/* Output:
+   apple: 10
+   banana: 20
+   cherry not found!
+   Hash table: {apple=10, banana=20}
+*/</span>
+                </div>
+
+                <h3>Hash Table Operations</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Operation</th>
+                            <th>Method</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Insertion</strong></td>
+                            <td>put(key, value)</td>
+                            <td>Adds a new key-value pair to the hash table</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Retrieval</strong></td>
+                            <td>get(key)</td>
+                            <td>Returns the value associated with the key</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Checking</strong></td>
+                            <td>containsKey(key)</td>
+                            <td>Checks if the given key exists in the table</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deletion</strong></td>
+                            <td>remove(key)</td>
+                            <td>Removes the key-value pair for the specified key</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLLISIONS TAB -->
+        <div id="collisions" class="tab-content">
+            <div class="concept-section">
+                <h2>Collision Handling Techniques</h2>
+                
+                <div class="concept-box">
+                    <h3>What is a Collision?</h3>
+                    <p>A <strong>collision</strong> occurs when two different keys produce the same hash value (index) after being processed by the hash function. Since each bucket typically holds only one index position, we need strategies to handle this situation.</p>
+                </div>
+
+                <div class="visual-diagram">
+                    <h3>⚠️ Collision Example</h3>
+                    <pre style="text-align: left; display: inline-block; margin: 20px auto;">
+    Key = 10  ──┐
+                ├──► hash(key) % 5 ──► Index [0]  ❌ COLLISION!
+    Key = 15  ──┘
+    
+    Both keys map to the same bucket!
+    hash(10) = 10 % 5 = 0
+    hash(15) = 15 % 5 = 0
+                    </pre>
+                </div>
+
+                <h2>1. Chaining Method</h2>
+                <p>Chaining stores multiple key-value pairs in the same bucket using a secondary data structure, most commonly a <strong>linked list</strong> or a <strong>balanced tree</strong>.</p>
+
+                <div class="concept-box">
+                    <h3>How Chaining Works</h3>
+                    <p>Each cell of the hash table points to a linked list of records that have the same hash function value.</p>
+                    
+                    <h4>Process:</h4>
+                    <ol style="margin-left: 20px; line-height: 1.8;">
+                        <li>Compute the hash using: <code>h(k) = k mod m</code></li>
+                        <li>Go to bucket h(k)
+                            <ul style="margin-left: 20px;">
+                                <li>If empty: create a new list and insert the key-value pair</li>
+                                <li>If occupied: append the new pair to the list</li>
+                            </ul>
+                        </li>
+                        <li>Search by computing h(k) and searching the list in that bucket</li>
+                    </ol>
+                </div>
+
+                <div class="example-box">
+                    <h3>📝 Chaining Example</h3>
+                    <p><strong>Given:</strong> 5 buckets, insert keys 12, 27, 32</p>
+                    <p><strong>Hash function:</strong> h(k) = k mod 5</p>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>h(k) Calculation</th>
+                                <th>Bucket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>12</td>
+                                <td>12 mod 5 = 2</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td>27</td>
+                                <td>27 mod 5 = 2</td>
+                                <td>2 (collision!)</td>
+                            </tr>
+                            <tr>
+                                <td>32</td>
+                                <td>32 mod 5 = 2</td>
+                                <td>2 (collision!)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <p style="margin-top: 20px;"><strong>Result:</strong> Bucket 2 contains: [(12, A) → (27, B) → (32, C)]</p>
+                </div>
+
+                <div class="key-points">
+                    <h4>Chaining Advantages:</h4>
+                    <ul>
+                        <li>Easy to implement</li>
+                        <li>Handles high number of collisions gracefully</li>
+                        <li>Never runs out of space (can always add to list)</li>
+                        <li>Deletion is straightforward</li>
+                    </ul>
+                    <h4>Chaining Disadvantages:</h4>
+                    <ul>
+                        <li>Lookup time increases with list length</li>
+                        <li>Requires extra memory for linked list pointers</li>
+                        <li>Cache performance may be poor due to non-contiguous memory</li>
+                    </ul>
+                </div>
+
+                <h2>2. Open Addressing</h2>
+                <p>In open addressing, all values are stored directly in the hash table itself. When a collision occurs, the algorithm searches for the next available slot using a <strong>probing sequence</strong>.</p>
+
+                <div class="concept-box">
+                    <h3>Key Principle</h3>
+                    <p>The table size must be <strong>greater than</strong> the number of keys at all times. Used when there are space restrictions.</p>
+                </div>
+
+                <h3>Types of Open Addressing</h3>
+
+                <div class="example-box">
+                    <h4>A. Linear Probing</h4>
+                    <p>If the desired bucket is occupied, check the <strong>next slot sequentially</strong> until an empty one is found.</p>
+                    <p><strong>Formula:</strong> h(k, i) = (h(k) + i) mod m</p>
+                    <p><strong>Example:</strong> If bucket 5 is full, try 6, then 7, then 8...</p>
+                    
+                    <div style="margin-top: 15px; padding: 15px; background: #fff; border-radius: 8px;">
+                        <strong>Pros:</strong> Simple, cache-friendly<br>
+                        <strong>Cons:</strong> Primary clustering (groups of occupied cells)
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h4>B. Quadratic Probing</h4>
+                    <p>Instead of moving one slot at a time, move in <strong>quadratically increasing steps</strong> to reduce clustering.</p>
+                    <p><strong>Formula:</strong> h(k, i) = (h(k) + c₁×i + c₂×i²) mod m</p>
+                    <p><strong>Example:</strong> If bucket 5 is full, try 6 (+1²), then 9 (+2²), then 14 (+3²)...</p>
+                    
+                    <div style="margin-top: 15px; padding: 15px; background: #fff; border-radius: 8px;">
+                        <strong>Pros:</strong> Reduces primary clustering<br>
+                        <strong>Cons:</strong> Secondary clustering, may not probe all slots
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h4>C. Double Hashing</h4>
+                    <p>Uses a <strong>second hash function</strong> to compute the probe step size, producing a more random probe sequence.</p>
+                    <p><strong>Formula:</strong> h(k, i) = (h₁(k) + i × h₂(k)) mod m</p>
+                    <p><strong>Example:</strong> h₁(k) determines initial position, h₂(k) determines step size</p>
+                    
+                    <div style="margin-top: 15px; padding: 15px; background: #fff; border-radius: 8px;">
+                        <strong>Pros:</strong> Best distribution, minimal clustering<br>
+                        <strong>Cons:</strong> More complex, requires two hash functions
+                    </div>
+                </div>
+
+                <div class="key-points">
+                    <h4>Open Addressing Considerations:</h4>
+                    <ul>
+                        <li>Requires careful handling of deletions to avoid breaking probe chains</li>
+                        <li>Performance degrades significantly when load factor is high</li>
+                        <li>Table size should be a prime number for better distribution</li>
+                        <li>More memory-efficient than chaining (no extra pointers)</li>
+                    </ul>
+                </div>
+
+                <h2>3. Rehashing</h2>
+                <p>Regardless of collision method, hash tables often use <strong>rehashing</strong> when the load factor exceeds a threshold.</p>
+
+                <div class="concept-box">
+                    <h3>Rehashing Process</h3>
+                    <ol style="margin-left: 20px; line-height: 1.8;">
+                        <li>Create a new table (usually <strong>double the size</strong>)</li>
+                        <li>Recompute the hash for each key using new table size</li>
+                        <li>Insert all keys into the new table</li>
+                        <li>Replace old table with new table</li>
+                    </ol>
+                    
+                    <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                        <strong>⚡ When to Rehash:</strong> Typically when load factor exceeds 0.75 (75% full)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLE DESIGN TAB -->
+        <div id="table-design" class="tab-content">
+            <div class="concept-section">
+                <h2>Table Design</h2>
+                
+                <div class="concept-box">
+                    <p><strong>Table design</strong> refers to how the internal table is structured, sized, and organized so that:</p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>Keys are distributed as <strong>evenly as possible</strong></li>
+                        <li>Collisions are <strong>minimized and efficiently resolved</strong></li>
+                        <li>Memory is used <strong>efficiently</strong> while maintaining average-case performance</li>
+                    </ul>
+                </div>
+
+                <h2>Components of Table Design</h2>
+
+                <h3>1. Table Size Selection</h3>
+                
+                <div class="example-box">
+                    <h4>Initial Size (m)</h4>
+                    <p>Choosing the number of buckets carefully is crucial:</p>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Size Issue</th>
+                                <th>Problem</th>
+                                <th>Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Too Small</strong></td>
+                                <td>Many collisions</td>
+                                <td>Performance degrades significantly</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Too Large</strong></td>
+                                <td>Wasted memory</td>
+                                <td>Inefficient space usage</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Prime Number</strong></td>
+                                <td>Best practice</td>
+                                <td>Reduces clustering with division-based hash</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="key-points">
+                    <h4>Why Prime Numbers?</h4>
+                    <p>When using division-based hash functions (h(k) = k mod m), selecting <strong>m as a prime number</strong> reduces clustering and provides better key distribution.</p>
+                    <p style="margin-top: 10px;"><strong>Example:</strong> Prefer m = 7, 13, 31, 97 over m = 10, 20, 100</p>
+                </div>
+
+                <div class="example-box">
+                    <h4>Resizing (Dynamic Rehashing)</h4>
+                    <p>Many implementations dynamically resize when the <strong>load factor</strong> exceeds a threshold (typically 0.75).</p>
+                    <p><strong>Common strategy:</strong> Double the table size and rehash all entries</p>
+                </div>
+
+                <h3>2. Hash Function Selection</h3>
+                
+                <div class="key-points">
+                    <h4>Requirements for a Good Hash Function:</h4>
+                    <ul>
+                        <li><strong>Deterministic:</strong> Same key must always produce same hash value</li>
+                        <li><strong>Uniform Distribution:</strong> Distribute keys evenly to minimize clustering</li>
+                        <li><strong>Fast Computation:</strong> Keep insertions/lookups efficient</li>
+                        <li><strong>Avalanche Effect:</strong> Small changes in key should cause large changes in hash</li>
+                    </ul>
+                </div>
+
+                <h3>3. Bucket Structure</h3>
+                
+                <p>Each position in the table is called a <strong>bucket</strong>. Table design specifies how each bucket stores data:</p>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Structure</th>
+                            <th>Collision Handling</th>
+                            <th>Best For</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Chaining</strong></td>
+                            <td>Linked list or tree per bucket</td>
+                            <td>Store multiple entries in list</td>
+                            <td>High collision scenarios</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Open Addressing</strong></td>
+                            <td>One entry per bucket</td>
+                            <td>Probe for next empty slot</td>
+                            <td>Space-constrained systems</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>4. Load Factor Management</h3>
+                
+                <div class="formula-box">
+                    <h3>Load Factor Formula</h3>
+                    <p style="font-size: 1.3em; margin: 15px 0;">λ = n / m</p>
+                    <p style="font-size: 0.9em; color: #666;">
+                        Where:<br>
+                        <strong>λ</strong> = load factor<br>
+                        <strong>n</strong> = number of stored elements<br>
+                        <strong>m</strong> = number of buckets
+                    </p>
+                </div>
+
+                <div class="concept-box">
+                    <h4>Load Factor Scenarios</h4>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Load Factor</th>
+                                <th>Status</th>
+                                <th>Characteristics</th>
+                                <th>Action Needed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Low (< 0.5)</strong></td>
+                                <td>Mostly empty</td>
+                                <td>Few collisions, wasted space</td>
+                                <td>Consider shrinking if too low</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Optimal (0.5-0.75)</strong></td>
+                                <td>Balanced</td>
+                                <td>Good performance, reasonable space</td>
+                                <td>No action needed</td>
+                            </tr>
+                            <tr>
+                                <td><strong>High (> 0.75)</strong></td>
+                                <td>Crowded</td>
+                                <td>Many collisions, degraded performance</td>
+                                <td>Rehash with larger table</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="example-box">
+                    <h3>📊 Load Factor Example</h3>
+                    <p><strong>Scenario:</strong> Hash table with 10 buckets, 7 elements stored</p>
+                    <p><strong>Calculation:</strong> λ = 7 / 10 = 0.7</p>
+                    <p><strong>Status:</strong> Approaching threshold, performing well</p>
+                    <p><strong>Action:</strong> Monitor; rehash when λ reaches 0.75</p>
+                </div>
+
+                <h3>5. Collision Resolution Strategy</h3>
+                
+                <div class="key-points">
+                    <h4>Design Decision Factors:</h4>
+                    <ul>
+                        <li><strong>Expected Load Factor:</strong> High load → prefer chaining</li>
+                        <li><strong>Memory Constraints:</strong> Limited memory → prefer open addressing</li>
+                        <li><strong>Access Patterns:</strong> Frequent deletions → chaining easier to handle</li>
+                        <li><strong>Cache Performance:</strong> Sequential access → open addressing better</li>
+                    </ul>
+                </div>
+
+                <div class="visual-diagram">
+                    <h3>🏗️ Complete Table Design Flow</h3>
+                    <pre style="text-align: left; display: inline-block; margin: 20px auto;">
+    1. Choose Table Size (preferably prime)
+              ↓
+    2. Select Hash Function (uniform distribution)
+              ↓
+    3. Define Bucket Structure (chaining vs open addressing)
+              ↓
+    4. Set Load Factor Threshold (e.g., 0.75)
+              ↓
+    5. Implement Collision Resolution
+              ↓
+    6. Monitor Performance & Rehash when needed
+                    </pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE DEMO TAB -->
+        <div id="interactive" class="tab-content">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Interactive Hash Table Demo</h2>
+            <p style="margin-bottom: 30px;">Try inserting and searching for keys to see how hash functions work in real-time!</p>
+
+            <div class="controls">
+                <div class="input-group">
+                    <input type="text" id="keyInput" placeholder="Enter key (e.g., apple)">
+                    <input type="text" id="valueInput" placeholder="Enter value (e.g., 10)">
+                    <button onclick="insertPair()">Insert</button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="searchKey" placeholder="Search key">
+                    <button class="secondary" onclick="searchKey()">Search</button>
+                </div>
+                <div class="input-group">
+                    <label>Table Size:</label>
+                    <input type="number" id="tableSize" value="7" min="3" max="15" style="width: 80px;">
+                    <button class="clear" onclick="resetTable()">Reset</button>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <div class="hash-process">
+                    <h3>Hash Process</h3>
+                    <div id="processSteps"></div>
+                </div>
+
+                <div class="hash-table">
+                    <div class="table-info">
+                        <div class="info-item">
+                            <div class="info-label">Table Size</div>
+                            <div class="info-value" id="tableSizeDisplay">7</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Elements</div>
+                            <div class="info-value" id="elementCount">0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Load Factor</div>
+                            <div class="info-value" id="loadFactor">0.00</div>
+                        </div>
+                    </div>
+                    <div id="bucketsContainer" class="buckets"></div>
+                    <div id="collisionIndicator"></div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Total Insertions</div>
+                    <div class="stat-value" id="totalInsertions">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Collisions</div>
+                    <div class="stat-value" id="collisionCount">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Successful Searches</div>
+                    <div class="stat-value" id="searchCount">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tableSize = 7;
+        let hashTable = {};
+        let stats = {
+            insertions: 0,
+            collisions: 0,
+            searches: 0
+        };
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate button
+            event.target.classList.add('active');
+        }
+
+        function initializeTable() {
+            tableSize = parseInt(document.getElementById('tableSize').value);
+            hashTable = {};
+            for (let i = 0; i < tableSize; i++) {
+                hashTable[i] = [];
+            }
+            renderTable();
+            updateStats();
+            document.getElementById('tableSizeDisplay').textContent = tableSize;
+        }
+
+        function hashFunction(key) {
+            let hash = 0;
+            for (let i = 0; i < key.length; i++) {
+                hash = (hash + key.charCodeAt(i) * (i + 1)) % tableSize;
+            }
+            return Math.abs(hash);
+        }
+
+        function showProcess(steps) {
+            const container = document.getElementById('processSteps');
+            container.innerHTML = '';
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = 'process-step';
+                    div.innerHTML = step;
+                    div.style.animationDelay = `${index * 0.1}s`;
+                    container.appendChild(div);
+                }, index * 200);
+            });
+        }
+
+        function insertPair() {
+            const key = document.getElementById('keyInput').value.trim();
+            const value = document.getElementById('valueInput').value.trim();
+
+            if (!key || !value) {
+                alert('Please enter both key and value');
+                return;
+            }
+
+            const hash = hashFunction(key);
+            const steps = [
+                `<strong>Key:</strong> "${key}"`,
+                `<strong>Value:</strong> "${value}"`,
+                `<strong>Hash Calculation:</strong> Processing "${key}"...`,
+                `<strong>Hash Value:</strong> ${hash}`,
+                `<strong>Formula:</strong> h(k) = hash("${key}") mod ${tableSize} = ${hash}`,
+                `<strong>Action:</strong> Inserting into bucket ${hash}`
+            ];
+
+            const isCollision = hashTable[hash].length > 0;
+            if (isCollision) {
+                steps.push(`<strong style="color: #d39e00;">⚠️ Collision Detected!</strong> Bucket ${hash} already has ${hashTable[hash].length} item(s)`);
+                steps.push(`<strong>Resolution:</strong> Using chaining - appending to linked list`);
+                stats.collisions++;
+            }
+
+            showProcess(steps);
+
+            setTimeout(() => {
+                hashTable[hash].push({ key, value });
+                stats.insertions++;
+                renderTable(hash);
+                updateStats();
+
+                if (isCollision) {
+                    showCollisionIndicator(hash);
+                }
+
+                document.getElementById('keyInput').value = '';
+                document.getElementById('valueInput').value = '';
+            }, steps.length * 200);
+        }
+
+        function searchKey() {
+            const key = document.getElementById('searchKey').value.trim();
+            if (!key) {
+                alert('Please enter a key to search');
+                return;
+            }
+
+            const hash = hashFunction(key);
+            const bucket = hashTable[hash];
+            const found = bucket.find(item => item.key === key);
+
+            const steps = [
+                `<strong>Searching for:</strong> "${key}"`,
+                `<strong>Hash Calculation:</strong> h("${key}") mod ${tableSize}`,
+                `<strong>Hash Value:</strong> ${hash}`,
+                `<strong>Checking bucket:</strong> ${hash}`,
+            ];
+
+            if (found) {
+                steps.push(`<strong style="color: green;">✓ Found!</strong> Value = "${found.value}"`);
+                steps.push(`<strong>Time Complexity:</strong> O(1) average case`);
+                stats.searches++;
+            } else {
+                steps.push(`<strong style="color: red;">✗ Not Found</strong> Key does not exist in table`);
+            }
+
+            showProcess(steps);
+            highlightBucket(hash);
+            updateStats();
+            document.getElementById('searchKey').value = '';
+        }
+
+        function showCollisionIndicator(index) {
+            const indicator = document.getElementById('collisionIndicator');
+            indicator.innerHTML = `<div class="collision-indicator">⚠️ Collision occurred at bucket ${index}! Using chaining method to resolve.</div>`;
+            setTimeout(() => {
+                indicator.innerHTML = '';
+            }, 3000);
+        }
+
+        function highlightBucket(index) {
+            const buckets = document.querySelectorAll('.bucket');
+            if (buckets[index]) {
+                buckets[index].classList.add('animating');
+                setTimeout(() => {
+                    buckets[index].classList.remove('animating');
+                }, 800);
+            }
+        }
+
+        function renderTable(animateIndex = -1) {
+            const container = document.getElementById('bucketsContainer');
+            container.innerHTML = '';
+
+            for (let i = 0; i < tableSize; i++) {
+                const bucket = document.createElement('div');
+                bucket.className = 'bucket';
+                if (i === animateIndex) {
+                    bucket.classList.add('animating');
+                }
+
+                const index = document.createElement('div');
+                index.className = 'bucket-index';
+                index.textContent = `[${i}]`;
+
+                const content = document.createElement('div');
+                content.className = 'bucket-content';
+
+                if (hashTable[i].length === 0) {
+                    content.innerHTML = '<span class="empty">Empty</span>';
+                } else {
+                    hashTable[i].forEach(item => {
+                        const pair = document.createElement('div');
+                        pair.className = 'key-value-pair';
+                        pair.textContent = `${item.key}: ${item.value}`;
+                        content.appendChild(pair);
+                    });
+                }
+
+                bucket.appendChild(index);
+                bucket.appendChild(content);
+                container.appendChild(bucket);
+            }
+
+            updateLoadFactor();
+        }
+
+        function updateLoadFactor() {
+            const totalElements = Object.values(hashTable).reduce((sum, bucket) => sum + bucket.length, 0);
+            const loadFactor = (totalElements / tableSize).toFixed(2);
+            document.getElementById('elementCount').textContent = totalElements;
+            document.getElementById('loadFactor').textContent = loadFactor;
+            
+            // Visual warning for high load factor
+            const loadFactorElement = document.getElementById('loadFactor');
+            if (loadFactor >= 0.75) {
+                loadFactorElement.style.color = '#dc3545';
+            } else {
+                loadFactorElement.style.color = '#667eea';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalInsertions').textContent = stats.insertions;
+            document.getElementById('collisionCount').textContent = stats.collisions;
+            document.getElementById('searchCount').textContent = stats.searches;
+        }
+
+        function resetTable() {
+            stats = { insertions: 0, collisions: 0, searches: 0 };
+            initializeTable();
+            document.getElementById('processSteps').innerHTML = '<div class="process-step">✨ Table reset. Ready for new operations!</div>';
+        }
+
+        // Initialize on load
+        initializeTable();
+    </script>
+</body>
+</html>
